@@ -450,9 +450,10 @@ export default function Page() {
   const sec = sections[s.si];
   const late = elapsed > sec.end + 3;
   const nextIsNewSection = next && next.si !== s.si;
-  // last two sentences of the talk ("…노트모였습니다. 감사합니다."): stop the recording, then the QR slide
-  const isFinal = !next || (!next2 && next.si === s.si);
-  const turnOn = nextIsNewSection || isFinal;
+  // an action written in the script for this sentence (raise the phone, stop the recording, ...)
+  const k = view.idx - model.sentences.findIndex((x) => x.si === s.si);
+  const cue = sec.cues?.[k];
+  const turnOn = !!cue || nextIsNewSection;
   const statusText = { connecting: "연결 중", listening: "듣는 중", manual: "직접 넘기기", error: "인식 연결 실패 · 다시 시도 중", idle: "" }[status];
 
   return (
@@ -478,16 +479,16 @@ export default function Page() {
         </div>
         {/* The space is always kept, so the script does not jump when the line appears. */}
         <div className={`turn${turnOn ? " on" : ""}`} aria-hidden={!turnOn}>
-          {nextIsNewSection && (
+          {cue && (
+            <>
+              <span className="turn-what">{cue[0]}</span>
+              <span className="turn-next">{cue[1]}</span>
+            </>
+          )}
+          {!cue && nextIsNewSection && (
             <>
               <span className="turn-what">이 장 마지막 문장</span>
               <span className="turn-next">끝나면 넘김 → {sections[next.si].no} {sections[next.si].name}</span>
-            </>
-          )}
-          {isFinal && (
-            <>
-              <span className="turn-what">발표 끝</span>
-              <span className="turn-next">끝나면 녹음 끄기 → 2~3초 뒤 QR 화면</span>
             </>
           )}
         </div>
