@@ -379,7 +379,10 @@ export default function Page() {
     if (window.innerWidth < 900) return;
     const room = st.clientHeight * 0.62;
     let size = parseFloat(getComputedStyle(cur).fontSize);
-    while (cur.scrollHeight > room && size > 40) {
+    const cs = getComputedStyle(st);
+    const extra = parseFloat(cs.rowGap || "0") * (st.children.length - 1) + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    const fits = () => cur.scrollHeight <= room && [...st.children].reduce((h, c) => h + c.offsetHeight, 0) + extra <= st.clientHeight;
+    while (!fits() && size > 40) {
       size -= 4;
       cur.style.fontSize = `${size}px`;
     }
@@ -467,8 +470,17 @@ export default function Page() {
             const sents = model.sentences.filter((x) => x.si === i);
             const a = sents[0].start, b = sents[sents.length - 1].start + sents[sents.length - 1].len;
             const f = Math.max(0, Math.min(1, (pos - a) / (b - a)));
-            return <div className="step" key={i}><i style={{ width: `${f * 100}%` }} /></div>;
+            return <div className={`step${i === s.si && nextIsNewSection ? " last" : ""}`} key={i}><i style={{ width: `${f * 100}%` }} /></div>;
           })}
+        </div>
+        {/* The space is always kept, so the script does not jump when the line appears. */}
+        <div className={`turn${nextIsNewSection ? " on" : ""}`} aria-hidden={!nextIsNewSection}>
+          {nextIsNewSection && (
+            <>
+              <span className="turn-what">이 장 마지막 문장</span>
+              <span className="turn-next">끝나면 넘김 → {sections[next.si].no} {sections[next.si].name}</span>
+            </>
+          )}
         </div>
       </header>
 

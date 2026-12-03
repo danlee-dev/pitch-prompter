@@ -140,3 +140,17 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   .mid .status { font-size: 15px; }
   .keys { display: block; text-align: right; font-size: 15px; color: var(--faint); white-space: nowrap; }
 }
+
+/* last sentence of a slide: say it, then advance (static, no motion) */
+.step.last > i { background: var(--accent); }
+.turn { min-height: 30px; margin-top: 10px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.turn-what { font-size: 17px; font-weight: 800; color: var(--accent); }
+.turn-next { font-size: 15px; font-weight: 700; color: var(--accent); opacity: 0.75; text-align: right; }
+@media (min-width: 900px) and (min-height: 560px) {
+  .turn { min-height: 44px; margin-top: 14px; }
+  .turn-what { font-size: 28px; }
+  .turn-next { font-size: 22px; }
+}
+
+/* laptop: never squash a line of the script; the fit in page.jsx shrinks the font instead */
+@media (min-width: 900px) and (min-height: 560px) { .stage > * { flex-shrink: 0; } }
